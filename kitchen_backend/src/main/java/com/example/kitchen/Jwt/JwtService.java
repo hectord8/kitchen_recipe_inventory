@@ -12,7 +12,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
-public class JwtService {
+public final class JwtService {
 
   private final SecretKey key;
   private final long expirationMillis;
@@ -24,6 +24,7 @@ public class JwtService {
     this.expirationMillis = expirationMinutes * 60_000L;
   }
 
+  @SuppressWarnings("PMD.ReplaceJavaUtilDate")
   public String generateToken(String subject, Map<String, Object> extraClaims) {
     Instant now = Instant.now();
     return Jwts.builder()

@@ -3,6 +3,7 @@ package com.example.kitchen.recipes;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -15,6 +16,8 @@ import org.springframework.web.util.HtmlUtils;
 
 @Service
 public class RecipeImportService {
+
+  private static final String CALORIES_NUTRIENT = "Calories";
 
   private final RecipeDAO recipeDAO;
   private final ObjectMapper objectMapper = new ObjectMapper();
@@ -30,6 +33,7 @@ public class RecipeImportService {
     this.recipeDAO = recipeDAO;
   }
 
+  @SuppressWarnings({"PMD.AvoidInstantiatingObjectsInLoops", "PMD.DoNotUseThreads"})
   public ImportResult importRandomRecipes(int count) {
     try {
       String url =
@@ -53,7 +57,7 @@ public class RecipeImportService {
       HttpResponse<String> resp = httpClient.send(req, HttpResponse.BodyHandlers.ofString());
 
       if (resp.statusCode() < 200 || resp.statusCode() >= 300) {
-        throw new RuntimeException(
+        throw new IllegalStateException(
             "Spoonacular error: " + resp.statusCode() + " -> " + resp.body());
       }
 
@@ -62,6 +66,7 @@ public class RecipeImportService {
 
       int inserted = 0;
       int skipped = 0;
+      StringBuilder dietBuilder = new StringBuilder();
 
       if (recipes != null && recipes.isArray()) {
         for (JsonNode r : recipes) {
@@ -99,19 +104,19 @@ public class RecipeImportService {
           String diet = null;
           JsonNode dietsNode = r.get("diets");
           if (dietsNode != null && dietsNode.isArray() && dietsNode.size() > 0) {
-            StringBuilder sb = new StringBuilder();
+            dietBuilder.setLength(0);
             for (int i = 0; i < dietsNode.size(); i++) {
-              if (i > 0) sb.append(",");
-              sb.append(dietsNode.get(i).asText());
+              if (i > 0) dietBuilder.append(',');
+              dietBuilder.append(dietsNode.get(i).asText());
             }
-            diet = sb.toString();
+            diet = dietBuilder.toString();
           }
 
           Integer calories = null;
           JsonNode nutrients = r.path("nutrition").path("nutrients");
           if (nutrients.isArray()) {
             for (JsonNode n : nutrients) {
-              if ("Calories".equalsIgnoreCase(n.path("name").asText())) {
+              if (CALORIES_NUTRIENT.equalsIgnoreCase(n.path("name").asText())) {
                 calories = (int) Math.round(n.path("amount").asDouble());
                 break;
               }
@@ -148,8 +153,11 @@ public class RecipeImportService {
 
       return new ImportResult(inserted, skipped);
 
-    } catch (Exception e) {
-      throw new RuntimeException("Import failed: " + e.getMessage(), e);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new IllegalStateException("Import failed", e);
+    } catch (IOException e) {
+      throw new IllegalStateException("Import failed: " + e.getMessage(), e);
     }
   }
 

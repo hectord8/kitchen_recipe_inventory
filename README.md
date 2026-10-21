@@ -18,13 +18,13 @@ Pantri is a full-stack web app for browsing recipes, saving favorites, publishin
 
 ## Tech stack
 
-| Layer      | Technology                                                              |
-| ---------- | ----------------------------------------------------------------------- |
-| Backend    | Spring Boot 4.0.7, Java 21, Spring Security (stateless JWT), Spring JDBC |
-| Data       | JDBI 3.45.1, PostgreSQL 17                                                |
-| Frontend   | Next.js 16 (App Router), React 19, CSS Modules, Prettier + ESLint        |
-| Auth       | JWT (JJWT 0.13 + Auth0 java-jwt) in an HttpOnly `token` cookie            |
-| Infra      | Railway (backend + Postgres), Vercel/Next.js (frontend), GitHub Actions   |
+| Layer    | Technology                                                               |
+| -------- | ------------------------------------------------------------------------ |
+| Backend  | Spring Boot 4.0.7, Java 21, Spring Security (stateless JWT), Spring JDBC |
+| Data     | JDBI 3.45.1, PostgreSQL 17                                               |
+| Frontend | Next.js 16 (App Router), React 19, CSS Modules, Prettier + ESLint        |
+| Auth     | JWT (JJWT 0.13 + Auth0 java-jwt) in an HttpOnly `token` cookie           |
+| Infra    | Railway (backend + Postgres), Vercel/Next.js (frontend), GitHub Actions  |
 
 ## Repository layout
 
@@ -85,16 +85,16 @@ spring.datasource.username=${DB_USERNAME:${PGUSER:kitchen}}
 spring.datasource.password=${DB_PASSWORD:${PGPASSWORD:kitchen}}
 ```
 
-| Variable                | Required | Purpose                                             |
-| ----------------------- | -------- | --------------------------------------------------- |
-| `JWT_SECRET`            | Yes      | Signs auth tokens (backend fails to start without)  |
-| `DATABASE_URL`          | No*      | JDBC URL — preferred local/Compose source           |
-| `PGHOST/PGPORT/PGDATABASE/PGUSER/PGPASSWORD` | No* | Railway-supplied Postgres vars (production)       |
-| `DB_USERNAME/DB_PASSWORD` | No*    | Alternate credential names                          |
-| `APP_FRONTEND_URL`      | No       | Comma-separated CORS allowed origins               |
-| `COOKIE_SECURE` / `COOKIE_DOMAIN` | No | Cookie flags (`false` locally for http)           |
-| `SPOONACULAR_API_KEY`   | No       | Enables random-recipe import                        |
-| `NEXT_PUBLIC_API_URL`   | —        | Frontend env: base URL of the API (`credentials: "include"`) |
+| Variable                                     | Required | Purpose                                                      |
+| -------------------------------------------- | -------- | ------------------------------------------------------------ |
+| `JWT_SECRET`                                 | Yes      | Signs auth tokens (backend fails to start without)           |
+| `DATABASE_URL`                               | No*      | JDBC URL — preferred local/Compose source                    |
+| `PGHOST/PGPORT/PGDATABASE/PGUSER/PGPASSWORD` | No*      | Railway-supplied Postgres vars (production)                  |
+| `DB_USERNAME/DB_PASSWORD`                    | No*      | Alternate credential names                                   |
+| `APP_FRONTEND_URL`                           | No       | Comma-separated CORS allowed origins                         |
+| `COOKIE_SECURE` / `COOKIE_DOMAIN`            | No       | Cookie flags (`false` locally for http)                      |
+| `SPOONACULAR_API_KEY`                        | No       | Enables random-recipe import                                 |
+| `NEXT_PUBLIC_API_URL`                        | —        | Frontend env: base URL of the API (`credentials: "include"`) |
 
 Requests from the browser are always sent with `credentials: "include"`; keep CORS origins, `COOKIE_SECURE`, and `SameSite` settings aligned between the API and the deployed frontend domain.
 
@@ -104,24 +104,24 @@ Requests from the browser are always sent with `credentials: "include"`; keep CO
 
 Public: `GET /recipes`, `POST /auth/login`, `POST /Customers/register` (legacy spelling — keep it in sync with `SecurityConfig` if changing), `GET /health`, `/uploads/**`. Everything else — including `POST /recipes` and all saved-recipes/inventory calls — requires a JWT.
 
-| Method   | Path                                        | Auth   | Description                          |
-| -------- | ------------------------------------------- | ------ | ------------------------------------ |
-| `POST`   | `/auth/login`                               | —      | Login, sets HttpOnly `token` cookie  |
-| `POST`   | `/auth/logout`                              | —      | Clears the session cookie            |
-| `GET`    | `/auth/me`                                  | ✓      | Current customer                     |
-| `POST`   | `/Customers/register`                       | —      | Create an account                    |
-| `GET`    | `/Customers/by-firstname/{firstName}`       | ✓      | Lookup by first name                 |
-| `GET`    | `/recipes`                                  | —      | List all recipes (filters are client-side) |
-| `POST`   | `/recipes`                                  | ✓      | Create a recipe                      |
-| `POST`   | `/recipes/import?count=N`                   | ✓      | Import N (1–50) random Spoonacular recipes |
-| `POST`   | `/recipes/upload`                           | ✓      | Upload a recipe image (multipart)    |
-| `GET`/`POST`/`DELETE` | `/saved-recipes/{recipeId}`       | ✓      | Save / un-save a recipe              |
-| `GET`    | `/saved-recipes/ids`                        | ✓      | All saved recipe ids for the user    |
-| `GET`    | `/inventory`                                | ✓      | All inventory items                  |
-| `POST`   | `/inventory/items`                          | ✓      | Add an item (client-supplied `customerId`) |
-| `GET`    | `/inventory/items/{customerId}`             | ✓      | Items for one customer               |
-| `PATCH`  | `/inventory/item/{id}/increase` / `/decrease` | ✓   | Bump or drop quantity (0 removes)    |
-| `GET`    | `/health`                                   | —      | Liveness for the container healthcheck |
+| Method                | Path                                          | Auth | Description                                |
+| --------------------- | --------------------------------------------- | ---- | ------------------------------------------ |
+| `POST`                | `/auth/login`                                 | —    | Login, sets HttpOnly `token` cookie        |
+| `POST`                | `/auth/logout`                                | —    | Clears the session cookie                  |
+| `GET`                 | `/auth/me`                                    | ✓    | Current customer                           |
+| `POST`                | `/Customers/register`                         | —    | Create an account                          |
+| `GET`                 | `/Customers/by-firstname/{firstName}`         | ✓    | Lookup by first name                       |
+| `GET`                 | `/recipes`                                    | —    | List all recipes (filters are client-side) |
+| `POST`                | `/recipes`                                    | ✓    | Create a recipe                            |
+| `POST`                | `/recipes/import?count=N`                     | ✓    | Import N (1–50) random Spoonacular recipes |
+| `POST`                | `/recipes/upload`                             | ✓    | Upload a recipe image (multipart)          |
+| `GET`/`POST`/`DELETE` | `/saved-recipes/{recipeId}`                   | ✓    | Save / un-save a recipe                    |
+| `GET`                 | `/saved-recipes/ids`                          | ✓    | All saved recipe ids for the user          |
+| `GET`                 | `/inventory`                                  | ✓    | All inventory items                        |
+| `POST`                | `/inventory/items`                            | ✓    | Add an item (client-supplied `customerId`) |
+| `GET`                 | `/inventory/items/{customerId}`               | ✓    | Items for one customer                     |
+| `PATCH`               | `/inventory/item/{id}/increase` / `/decrease` | ✓    | Bump or drop quantity (0 removes)          |
+| `GET`                 | `/health`                                     | —    | Liveness for the container healthcheck     |
 
 ## Database schema
 
@@ -154,7 +154,7 @@ npm run build             # production build
 
 ## Troubleshooting gotchas
 
-- **Backend 502 / CORS errors** — the API doesn't start if the datasource resolves to `localhost:5432`. Ensure the env provides `DATABASE_URL` (or `PG*` on Railway) *and* a `JWT_SECRET`, then check runtime logs for `Started KitchenApplication`.
+- **Backend 502 / CORS errors** — the API doesn't start if the datasource resolves to `localhost:5432`. Ensure the env provides `DATABASE_URL` (or `PG*` on Railway) _and_ a `JWT_SECRET`, then check runtime logs for `Started KitchenApplication`.
 - **Uploads are local** — backend uploads to a relative `uploads/` dir (gitignored, non-persistent; not mounted on Railway by default).
 - **Case-sensitive paths** — `/Customers/register` and `/auth` differ; update clients and `SecurityConfig` together when renaming routes.
 - **Inventory expects ownership enforcement** — `customerId` is client-supplied; enforce ownership server-side before trusting it.

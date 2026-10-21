@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,6 +23,9 @@ import org.springframework.stereotype.Component;
 public class RateLimitFilter implements Filter {
 
   private static final Logger log = LoggerFactory.getLogger(RateLimitFilter.class);
+
+  private static final String HEALTH_PATH = "/health";
+  private static final String LOGIN_PATH = "/auth/login";
 
   private final Map<String, SlidingWindow> windows = new ConcurrentHashMap<>();
 
@@ -35,16 +39,24 @@ public class RateLimitFilter implements Filter {
   public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
       throws IOException, ServletException {
 
-    HttpServletRequest httpReq = (HttpServletRequest) request;
-    HttpServletResponse httpRes = (HttpServletResponse) response;
+    HttpServletRequest httpReq;
+    HttpServletResponse httpRes;
+    if (request instanceof HttpServletRequest servletRequest
+        && response instanceof HttpServletResponse servletResponse) {
+      httpReq = servletRequest;
+      httpRes = servletResponse;
+    } else {
+      chain.doFilter(request, response);
+      return;
+    }
     String path = httpReq.getRequestURI();
 
-    if (path.equals("/health")) {
+    if (HEALTH_PATH.equals(path)) {
       chain.doFilter(request, response);
       return;
     }
 
-    int maxRequests = path.equals("/auth/login") ? loginMaxRequests : defaultMaxRequests;
+    int maxRequests = LOGIN_PATH.equals(path) ? loginMaxRequests : defaultMaxRequests;
 
     String clientIp = resolveClientIp(httpReq);
     String key = clientIp + ":" + path;
@@ -76,6 +88,7 @@ public class RateLimitFilter implements Filter {
     private final int maxRequests;
     private final long windowNanos;
     private final long[] timestamps;
+    private final ReentrantLock lock = new ReentrantLock();
     private int index;
 
     SlidingWindow(int maxRequests, Duration window) {
@@ -85,22 +98,27 @@ public class RateLimitFilter implements Filter {
       this.index = 0;
     }
 
-    synchronized boolean tryAcquire() {
-      long now = System.nanoTime();
-      long oldest = now - windowNanos;
+    boolean tryAcquire() {
+      lock.lock();
+      try {
+        long now = System.nanoTime();
+        long oldest = now - windowNanos;
 
-      int count = 0;
-      for (long ts : timestamps) {
-        if (ts >= oldest) count++;
+        int count = 0;
+        for (long ts : timestamps) {
+          if (ts >= oldest) count++;
+        }
+
+        if (count >= maxRequests) {
+          return false;
+        }
+
+        timestamps[index % maxRequests] = now;
+        index++;
+        return true;
+      } finally {
+        lock.unlock();
       }
-
-      if (count >= maxRequests) {
-        return false;
-      }
-
-      timestamps[index % maxRequests] = now;
-      index++;
-      return true;
     }
   }
 }

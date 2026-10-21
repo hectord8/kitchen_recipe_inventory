@@ -65,7 +65,9 @@ public class AuthController {
 
       return ResponseEntity.ok(new LoginResponse(token, db));
     } catch (Exception e) {
-      log.error("Login failed for {}", req.email(), e);
+      if (log.isErrorEnabled()) {
+        log.error("Login failed for {}", req.email(), e);
+      }
       return ResponseEntity.status(500).body("Server error: " + e.getMessage());
     }
   }

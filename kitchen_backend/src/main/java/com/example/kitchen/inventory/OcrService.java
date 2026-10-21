@@ -53,7 +53,7 @@ public class OcrService {
       return extractText(result);
 
     } catch (Exception e) {
-      throw new RuntimeException("OCR failed", e);
+      throw new IllegalStateException("OCR failed", e);
     }
   }
 
@@ -70,7 +70,7 @@ public class OcrService {
     for (Map<String, Object> page : parsedResults) {
       Object text = page.get("ParsedText");
       if (text != null) {
-        sb.append(text).append("\n");
+        sb.append(text).append('\n');
       }
     }
     return sb.toString().trim();

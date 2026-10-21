@@ -23,12 +23,12 @@ public class JdbiConfig {
   }
 
   @Bean
-  public com.example.kitchen.recipes.RecipeDAO RecipeDAO(Jdbi jdbi) {
+  public com.example.kitchen.recipes.RecipeDAO recipeDAO(Jdbi jdbi) {
     return jdbi.onDemand(com.example.kitchen.recipes.RecipeDAO.class);
   }
 
   @Bean
-  public com.example.kitchen.inventory.InventoryDAO InventoryDAO(Jdbi jdbi) {
+  public com.example.kitchen.inventory.InventoryDAO inventoryDAO(Jdbi jdbi) {
     return jdbi.onDemand(com.example.kitchen.inventory.InventoryDAO.class);
   }
 

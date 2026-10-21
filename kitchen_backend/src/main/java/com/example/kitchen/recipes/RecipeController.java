@@ -61,12 +61,9 @@ public class RecipeController {
 
   @PostMapping("/import")
   public ResponseEntity<ImportResult> importRecipes(@RequestParam(defaultValue = "5") int count) {
-    // optional safety clamp
-    if (count < 1) count = 1;
-    if (count > 50)
-      count = 50; // Spoonacular typically allows up to 100, but 50 is a nice safe limit
+    int limit = Math.max(1, Math.min(count, 50));
 
-    ImportResult result = importService.importRandomRecipes(count);
+    ImportResult result = importService.importRandomRecipes(limit);
     return ResponseEntity.ok(result);
   }
 
@@ -85,7 +82,7 @@ public class RecipeController {
     String originalName = file.getOriginalFilename();
     String ext = "";
     if (originalName != null && originalName.contains(".")) {
-      ext = originalName.substring(originalName.lastIndexOf("."));
+      ext = originalName.substring(originalName.lastIndexOf('.'));
     }
     String filename = UUID.randomUUID() + ext;
 

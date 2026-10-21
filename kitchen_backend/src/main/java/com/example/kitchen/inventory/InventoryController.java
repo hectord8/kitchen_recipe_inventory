@@ -23,7 +23,6 @@ public class InventoryController {
     inventory.setItem(dto.getItem());
     inventory.setCustomerId(dto.getCustomerId());
     inventory.setDescription(dto.getDescription());
-    inventory.getImage();
     inventory.setQuantity(dto.getQuantity());
 
     Inventory saved = dao.insert(inventory);

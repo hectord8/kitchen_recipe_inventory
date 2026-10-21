@@ -20,8 +20,19 @@ jobs:
           java-version: "21"
           distribution: "temurin"
           cache: gradle
-      - run: ./gradlew spotlessCheck
-      - run: ./gradlew build
+      - run: ./gradlew spotlessCheck --no-daemon
+      - run: ./gradlew pmdMain spotbugsMain --no-daemon
+      - run: ./gradlew build --no-daemon
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: backend-static-analysis
+          path: |
+            kitchen_backend/build/reports/pmd/
+            kitchen_backend/build/reports/spotbugs/
+            kitchen_backend/build/reports/tests/
+            kitchen_backend/build/test-results/
+          retention-days: 7
 
   frontend:
     name: Frontend (Node.js)

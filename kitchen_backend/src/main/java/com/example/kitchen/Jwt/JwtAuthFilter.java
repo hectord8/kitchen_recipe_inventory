@@ -16,6 +16,10 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
 
+  private static final String HTTP_METHOD_OPTIONS = "OPTIONS";
+  private static final String TOKEN_COOKIE = "token";
+  private static final String BEARER_PREFIX = "Bearer ";
+
   private final JwtService jwtService;
 
   public JwtAuthFilter(JwtService jwtService) {
@@ -28,7 +32,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
       throws ServletException, IOException {
 
     // Let preflight through
-    if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+    if (HTTP_METHOD_OPTIONS.equalsIgnoreCase(request.getMethod())) {
       chain.doFilter(request, response);
       return;
     }
@@ -40,24 +44,19 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     }
 
     // Only set auth if not already authenticated
-    if (SecurityContextHolder.getContext().getAuthentication() == null) {
-      try {
-        if (jwtService.isValid(token)) {
-          String email = jwtService.extractSubject(token); // subject = email
+    if (SecurityContextHolder.getContext().getAuthentication() == null
+        && jwtService.isValid(token)) {
+      String email = jwtService.extractSubject(token); // subject = email
 
-          var authToken =
-              new UsernamePasswordAuthenticationToken(
-                  email, // principal (who)
-                  null,
-                  List.of() // authorities (none for now)
-                  );
+      var authToken =
+          new UsernamePasswordAuthenticationToken(
+              email, // principal (who)
+              null,
+              List.of() // authorities (none for now)
+              );
 
-          authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-          SecurityContextHolder.getContext().setAuthentication(authToken);
-        }
-      } catch (Exception ignored) {
-        // If token is bad, just continue unauthenticated
-      }
+      authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+      SecurityContextHolder.getContext().setAuthentication(authToken);
     }
 
     chain.doFilter(request, response);
@@ -65,14 +64,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
   private static String extractToken(HttpServletRequest request) {
     String auth = request.getHeader("Authorization");
-    if (auth != null && auth.startsWith("Bearer ")) {
-      return auth.substring(7);
+    if (auth != null && auth.startsWith(BEARER_PREFIX)) {
+      return auth.substring(BEARER_PREFIX.length());
     }
 
     Cookie[] cookies = request.getCookies();
     if (cookies != null) {
       for (Cookie c : cookies) {
-        if ("token".equals(c.getName())) {
+        if (TOKEN_COOKIE.equals(c.getName())) {
           String value = c.getValue();
           if (value != null && !value.isEmpty()) {
             return value;
