@@ -49,5 +49,28 @@ jobs:
           cache-dependency-path: kitchen_management_frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - name: ESLint summary
+        if: always()
+        run: |
+          npx eslint . -f json -o eslint-report.json || true
+          if [ -f eslint-report.json ]; then
+            {
+              echo "## ESLint summary"
+              echo ""
+              echo "Total issues: $(jq '[.[].messages[]] | length' eslint-report.json)"
+              echo ""
+              echo "| Count | Rule |"
+              echo "| ---: | --- |"
+              jq -r '[.[].messages[]] | group_by(.ruleId)
+                | map({rule: (.[0].ruleId // "parse-error"), n: length})
+                | sort_by(-.n)[] | "| \(.n) | \(.rule) |"' eslint-report.json
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontend-eslint-report
+          path: kitchen_management_frontend/eslint-report.json
+          retention-days: 7
       - run: npm run format:check
       - run: npm run build

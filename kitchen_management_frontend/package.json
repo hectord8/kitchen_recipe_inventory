@@ -11,14 +11,14 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "next": "16.0.10",
+    "next": "^16.4.2",
     "react": "19.2.0",
     "react-dom": "19.2.0"
   },
   "devDependencies": {
-    "baseline-browser-mapping": "^2.10.35",
+    "baseline-browser-mapping": "^2.11.30",
     "eslint": "^9",
-    "eslint-config-next": "16.0.6",
+    "eslint-config-next": "^16.4.2",
     "prettier": "^3.8.4"
   },
   "engines": {

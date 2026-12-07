@@ -24,6 +24,9 @@ public class AuthController {
   @Value("${app.cookie.domain:}")
   private String cookieDomain;
 
+  @Value("${app.jwt.expirationMinutes:60}")
+  private long expirationMinutes;
+
   private final CustomerDAO customerDao;
   private final PasswordEncoder passwordEncoder;
   private final JwtService jwtService;
@@ -52,16 +55,7 @@ public class AuthController {
           jwtService.generateToken(db.getEmail(), Map.of("id", db.getId(), "role", db.getRole()));
       db.setPassword(null);
 
-      Cookie cookie = new Cookie("token", token);
-      cookie.setHttpOnly(true);
-      cookie.setSecure(cookieSecure);
-      cookie.setPath("/");
-      cookie.setMaxAge(60 * 60);
-      cookie.setAttribute("SameSite", "None");
-      if (!cookieDomain.isEmpty()) {
-        cookie.setDomain(cookieDomain);
-      }
-      httpRes.addCookie(cookie);
+      httpRes.addCookie(tokenCookie(token, (int) (expirationMinutes * 60)));
 
       return ResponseEntity.ok(new LoginResponse(token, db));
     } catch (Exception e) {
@@ -74,17 +68,25 @@ public class AuthController {
 
   @PostMapping("/logout")
   public ResponseEntity<?> logout(HttpServletResponse httpRes) {
-    Cookie cookie = new Cookie("token", null);
+    httpRes.addCookie(tokenCookie(null, 0));
+    return ResponseEntity.ok().build();
+  }
+
+  /**
+   * Browsers reject SameSite=None cookies that aren't Secure, so over plain http (local dev) use
+   * Lax instead. localhost:3000 and localhost:8080 count as the same site, so Lax still works.
+   */
+  private Cookie tokenCookie(String value, int maxAgeSeconds) {
+    Cookie cookie = new Cookie("token", value);
     cookie.setHttpOnly(true);
     cookie.setSecure(cookieSecure);
     cookie.setPath("/");
-    cookie.setMaxAge(0);
-    cookie.setAttribute("SameSite", "None");
+    cookie.setMaxAge(maxAgeSeconds);
+    cookie.setAttribute("SameSite", cookieSecure ? "None" : "Lax");
     if (!cookieDomain.isEmpty()) {
       cookie.setDomain(cookieDomain);
     }
-    httpRes.addCookie(cookie);
-    return ResponseEntity.ok().build();
+    return cookie;
   }
 
   @GetMapping("/me")

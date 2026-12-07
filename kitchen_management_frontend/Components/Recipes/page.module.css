@@ -462,7 +462,7 @@
   padding: 10px 16px;
   border-radius: 8px;
   text-align: center;
-  margin-top: auto;
+  margin-top: 20px;
   transition:
     background 0.15s ease,
     border-color 0.15s ease;

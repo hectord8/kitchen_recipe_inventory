@@ -2,6 +2,8 @@
 const nextConfig = {
   /* config options here */
   images: {
+    // Next 16 blocks images from localhost by default; allow it only in local dev
+    dangerouslyAllowLocalIP: process.env.NODE_ENV === "development",
     remotePatterns: [
       {
         protocol: "https",
