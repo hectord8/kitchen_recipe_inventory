@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useMemo, useContext } from "react";
+import { useEffect, useState, useMemo, useContext, useEffectEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import styles from "./page.module.css"; // adjust path if needed
@@ -63,11 +63,9 @@ export default function ClientRecipes() {
 
   useEffect(() => {
     if (!customer) {
-      setHeartsLoaded(true);
       return;
-    }
-
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/saved-recipes/ids`, {
+    }else{
+      fetch(`${process.env.NEXT_PUBLIC_API_URL}/saved-recipes/ids`, {
       credentials: "include",
     })
       .then((r) => (r.ok ? r.json() : []))
@@ -77,23 +75,16 @@ export default function ClientRecipes() {
         setHeartsLoaded(true);
       })
       .catch(() => setHeartsLoaded(true));
-  }, [customer]);
-
-  useEffect(() => {
-    if (!customer) {
-      setFavoritesOnly(false);
     }
   }, [customer]);
 
+  const showFavoritesOnly = Boolean(customer) && favoritesOnly;
+  
   useEffect(() => {
     const endpoint = `${process.env.NEXT_PUBLIC_API_URL}/recipes`;
     const startedAt = Date.now();
     let loadingScreenVisible = false;
     let finishTimer;
-
-    setLoading(true);
-    setLoadingProgress(8);
-    setError("");
 
     const revealTimer = setTimeout(() => {
       loadingScreenVisible = true;
@@ -207,11 +198,11 @@ export default function ClientRecipes() {
       const recipeDiets = parseDiets(r.diet);
       const dietOk = !selectedDietNorm || recipeDiets.includes(selectedDietNorm);
 
-      const favoriteOk = !favoritesOnly || (heartsLoaded && heartedIds.has(Number(r.id)));
+      const favoriteOk = !showFavoritesOnly || (heartsLoaded && heartedIds.has(Number(r.id)));
 
       return searchOk && dietOk && favoriteOk;
     });
-  }, [recipes, selectedDiet, search, favoritesOnly, heartedIds, heartsLoaded]);
+  }, [recipes, selectedDiet, search, showFavoritesOnly, heartedIds, heartsLoaded]);
 
   if (loading) {
     if (!showLoading) return null;
@@ -288,9 +279,9 @@ export default function ClientRecipes() {
                 type="button"
                 onClick={() => setFavoritesOnly((prev) => !prev)}
                 disabled={!heartsLoaded}
-                className={favoritesOnly ? styles.selected : ""}
+                className={showFavoritesOnly ? styles.selected : ""}
               >
-                {favoritesOnly ? "Show All" : "Favorites"}
+                {showFavoritesOnly? "Show All" : "Favorites"}
               </button>
             </div>
           )}
@@ -339,6 +330,11 @@ export default function ClientRecipes() {
           {customer && (
             <Link className={styles.publish} href="/CreateRecipe">
               Publish your own recipe
+            </Link>
+          )}
+          {customer && (
+            <Link className={styles.publish} href="/Inventory">
+              Inventory
             </Link>
           )}
         </div>

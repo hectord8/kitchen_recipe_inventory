@@ -22,5 +22,17 @@ public class InventoryDTO {
     return item;
   }
 
+    String getDescription() {
+        return description;
+    }
+
+    Integer getQuantity() {
+       return quantity;
+    }
+
+    Integer getCustomerId() {
+       return customerId;
+    }
+
   public record QuantityResponse(int item_id, int quantity) {}
 }

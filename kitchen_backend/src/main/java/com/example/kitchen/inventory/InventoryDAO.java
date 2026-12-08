@@ -14,7 +14,7 @@ public interface InventoryDAO {
   @SqlUpdate(
       """
             INSERT INTO inventory(
-                customer_Id,
+                customerId,
                 item,
                 description,
                 image,
@@ -33,18 +33,18 @@ public interface InventoryDAO {
 
   @SqlQuery(
       """
-            SELECT item_id, customer_Id, item, description, image, quantity
+            SELECT item_id, customerId, item, description, image, quantity
             FROM inventory
-            ORDER BY customer_Id DESC
+            ORDER BY customerId DESC
             """)
   List<Inventory> getAllItems();
 
   @SqlQuery(
       """
-            SELECT item_id, customer_Id, item, description, image, quantity
+            SELECT item_id, customerId, item, description, image, quantity
             FROM inventory
-            WHERE customer_Id = :customerId
-            ORDER BY customer_Id DESC
+            WHERE customerId = :customerId
+            ORDER BY customerId DESC
             """)
   List<Inventory> getAllItemsById(@Bind("customerId") int customerId);
 

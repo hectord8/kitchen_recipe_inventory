@@ -3,33 +3,39 @@ import styles from "./inventory.module.css";
 import { useEffect, useState, useContext } from "react";
 
 import { AuthContext } from "../auth";
+import { useRouter } from "next/navigation";
 
 export default function Inventory() {
   const [items, setItems] = useState([]);
-
+  const router = useRouter();
   const [error, setError] = useState("");
   const [item, setItem] = useState("");
   const [description, setDescription] = useState("");
   const [itemImage] = useState("");
   // const [imageFile, setImageFile] = useState(null);
   const [quantity, setQuantity] = useState("");
-  const { customer } = useContext(AuthContext);
+  const { customer , loading: authLoading} = useContext(AuthContext);
 
-  useEffect(() => {
-    if (!customer) return;
+    useEffect(() => {
+       if (!authLoading && !customer) {
+      router.replace("/");
+    }else{
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/inventory/items/${customer.id}`, {
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+      })
+        .then((r) => (r.ok ? r.json() : []))
+        .then((items) => {
+          setItems(items);
+        });
 
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/inventory/items/${customer.id}`, {
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
-    })
-      .then((r) => (r.ok ? r.json() : []))
-      .then((items) => {
-        setItems(items);
-      });
-  }, [customer]);
+    }
 
+  
+    }, [customer, router , authLoading]);
+  if (authLoading || !customer) return null;
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");

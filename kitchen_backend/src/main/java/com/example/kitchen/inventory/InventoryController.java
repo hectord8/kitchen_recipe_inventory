@@ -18,7 +18,7 @@ public class InventoryController {
   }
 
   @PostMapping("/items")
-  public ResponseEntity<Inventory> insert(@Valid @RequestBody InventoryDTO dto) {
+  public ResponseEntity<Inventory> insert( @Valid @RequestBody InventoryDTO dto) {
     Inventory inventory = new Inventory();
     inventory.setItem(dto.getItem());
     inventory.setCustomerId(dto.getCustomerId());
